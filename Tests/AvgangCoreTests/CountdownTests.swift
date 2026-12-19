@@ -4,7 +4,7 @@ import Testing
 @testable import AvgangCore
 
 struct CountdownTests {
-  @Test func underAMinuteIsNow() {
+  @Test func underMinuteIsNow() {
     #expect(Countdown(until: at(0.99), now: t0, clockAfter: 10) == .now)
     #expect(Countdown(until: at(-2), now: t0, clockAfter: 10) == .now)
   }
@@ -14,7 +14,7 @@ struct CountdownTests {
     #expect(Countdown(until: at(5.98), now: t0, clockAfter: 10) == .minutes(5))
   }
 
-  @Test func clockTimeStartsAfterTheThreshold() {
+  @Test func clockTimeStartsAfterThreshold() {
     #expect(Countdown(until: at(10.5), now: t0, clockAfter: 10) == .minutes(10))
     #expect(Countdown(until: at(11), now: t0, clockAfter: 10) == .clock(at(11)))
     #expect(Countdown(until: at(6), now: t0, clockAfter: 5) == .clock(at(6)))
@@ -33,7 +33,7 @@ struct WalkingTests {
     #expect(blurred == Coordinate(latitude: 59.93, longitude: 10.716))
   }
 
-  @Test func newFavoritesEstimateTheWalkFromHere() {
+  @Test func newFavoritesEstimateWalkFromHere() {
     let match = StopMatch(
       id: "a", name: "a", locality: nil, coordinate: north(of: majorstuen, meters: 640), modes: [])
     #expect(Favorite(match: match, from: majorstuen).walkMinutes == 10)

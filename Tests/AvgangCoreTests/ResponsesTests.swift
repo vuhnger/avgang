@@ -4,7 +4,7 @@ import Testing
 @testable import AvgangCore
 
 struct ResponsesTests {
-  @Test func departuresKeepTheOperatorColoursAndPlatform() throws {
+  @Test func departuresKeepOperatorColoursAndPlatform() throws {
     let boards = try Responses.departures(from: try fixture("departures"))
     let first = try #require(boards["NSR:StopPlace:58381"]?.first)
     #expect(boards["NSR:StopPlace:58381"]?.count == 30)
@@ -38,7 +38,7 @@ struct ResponsesTests {
     #expect(board?.map(\.destination) == ["next", "late"])
   }
 
-  @Test func delaysUnderAMinuteShowNoMarker() throws {
+  @Test func delaysUnderMinuteShowNoMarker() throws {
     let osloS = try #require(
       try Responses.departures(from: try fixture("departures"))["NSR:StopPlace:59872"])
     let kongsvinger = try #require(
@@ -48,7 +48,7 @@ struct ResponsesTests {
     #expect(asker.delayMinutes == 6)
   }
 
-  @Test func noticesPickTheUserLanguage() throws {
+  @Test func noticesPickUserLanguage() throws {
     let osloS = try #require(
       try Responses.departures(from: try fixture("departures"))["NSR:StopPlace:59872"])
     let notice = try #require(osloS.first?.notices.first)

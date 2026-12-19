@@ -16,7 +16,7 @@ private func respond(_ status: Int, _ body: Data = Data(#"{"data":{"stopPlaces":
 }
 
 struct EnturClientTests {
-  @Test func everyRequestNamesTheClient() async throws {
+  @Test func everyRequestNamesClient() async throws {
     let seen = Mutex<[URLRequest]>([])
     let client = EnturClient { request in
       seen.withLock { $0.append(request) }
@@ -43,7 +43,7 @@ struct EnturClientTests {
     }
   }
 
-  @Test func shortSearchesAndEmptyBoardsSkipTheNetwork() async throws {
+  @Test func shortSearchesAndEmptyBoardsSkipNetwork() async throws {
     let calls = Mutex(0)
     let client = EnturClient { request in
       calls.withLock { $0 += 1 }
@@ -54,7 +54,7 @@ struct EnturClientTests {
     #expect(calls.withLock { $0 } == 0)
   }
 
-  @Test func nearbySendsABlurredLocation() async throws {
+  @Test func nearbySendsBlurredLocation() async throws {
     let body = Mutex(Data())
     let client = EnturClient { request in
       body.withLock { $0 = request.httpBody ?? Data() }
@@ -69,7 +69,7 @@ struct EnturClientTests {
     #expect(variables["max"] as? Int == 650)
   }
 
-  @Test func searchSendsABlurredFocus() async throws {
+  @Test func searchSendsBlurredFocus() async throws {
     let url = Mutex<URL?>(nil)
     let client = EnturClient { request in
       url.withLock { $0 = request.url }

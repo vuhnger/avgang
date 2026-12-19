@@ -45,7 +45,7 @@ struct ReminderTests {
     #expect(result.remaining.isEmpty)
   }
 
-  @Test func followsADelay() {
+  @Test func followsDelay() {
     let bus = departure("31", in: 12)
     let result = Reminders.check(
       reminder(bus), departures: ["S": [moved(bus, to: 15)]], walks: [:], now: at(8))
@@ -53,7 +53,7 @@ struct ReminderTests {
     #expect(result.remaining[bus.id]?.departure.expected == at(15))
   }
 
-  @Test func warnsWhenTheDepartureIsCancelled() {
+  @Test func warnsWhenDepartureCancelled() {
     let bus = departure("31", in: 12)
     let cancelled = departure("31", in: 12, cancelled: true)
     let result = Reminders.check(
@@ -69,13 +69,13 @@ struct ReminderTests {
     #expect(result.remaining.isEmpty)
   }
 
-  @Test func keepsTheLastKnownTimeWhenTheStopIsNoLongerFetched() {
+  @Test func keepsLastKnownTimeWhenStopNotFetched() {
     let bus = departure("31", in: 12)
     let result = Reminders.check(reminder(bus), departures: [:], walks: [:], now: at(7))
     #expect(result.alerts == [.leave(bus, stop: "Majorstuen")])
   }
 
-  @Test func followsTheWalkingTimeAsYouMove() {
+  @Test func followsWalkingTimeWhileMoving() {
     let bus = departure("31", in: 12)
     let closer = Reminders.check(
       reminder(bus), departures: ["S": [bus]], walks: ["S": 3], now: at(7))
@@ -83,7 +83,7 @@ struct ReminderTests {
     #expect(closer.remaining[bus.id]?.walkMinutes == 3)
   }
 
-  @Test func dropsADepartureThatVanishedFromItsStop() {
+  @Test func dropsDepartureVanishedFromStop() {
     let bus = departure("31", in: 12)
     let result = Reminders.check(
       reminder(bus), departures: ["S": [departure("31", in: 20)]], walks: [:], now: at(7))
@@ -100,7 +100,7 @@ struct ReminderTests {
     #expect(!Reminders.armable(bus, walkMinutes: 0, now: at(11)))
   }
 
-  @Test func cannotArmACancelledOrMissedDeparture() {
+  @Test func cannotArmCancelledOrMissedDeparture() {
     #expect(!Reminders.armable(departure("31", in: 12, cancelled: true), walkMinutes: 5, now: t0))
     #expect(!Reminders.armable(departure("31", in: 4), walkMinutes: 5, now: t0))
     #expect(Reminders.armable(departure("31", in: 6), walkMinutes: 5, now: t0))
@@ -126,7 +126,7 @@ struct DisruptionTests {
     #expect(Disruptions.fresh(in: board, seen: &seen, now: t0).isEmpty)
   }
 
-  @Test func alertsOnceWhenANoticeCoversTwoStops() {
+  @Test func alertsOnceWhenNoticeCoversTwoStops() {
     var seen: [String: Date] = [:]
     let board = [
       section("Home", .favorite, [noticed(departure("3", in: 2), "N1")]),
@@ -135,7 +135,7 @@ struct DisruptionTests {
     #expect(Disruptions.fresh(in: board, seen: &seen, now: t0).count == 2)
   }
 
-  @Test func remembersANoticeThatBrieflyLeavesTheBoard() {
+  @Test func remembersNoticeBrieflyLeavingBoard() {
     var seen: [String: Date] = [:]
     _ = Disruptions.fresh(in: withNotice, seen: &seen, now: t0)
     _ = Disruptions.fresh(in: quiet, seen: &seen, now: at(60))

@@ -47,7 +47,7 @@ struct FavoriteBoardTests {
     #expect(sections.first?.departures.map(\.line.code) == ["5"])
   }
 
-  @Test func walkingTimeFallsBackToTheTypedValueWithoutALocation() {
+  @Test func walkingTimeFallsBackToTypedValue() {
     var home = favorite(walk: 2)
     home.walkFromLocation = true
     let sections = Board.sections(
@@ -68,7 +68,7 @@ struct FavoriteBoardTests {
     #expect(sections.first?.departures.map(\.line.code) == ["3"])
   }
 
-  @Test func capsRowsAtTheChosenCount() {
+  @Test func capsRowsAtChosenCount() {
     let home = favorite(shown: 2)
     let sections = Board.sections(
       settings: settings(favorites: [home]),
@@ -77,7 +77,7 @@ struct FavoriteBoardTests {
     #expect(sections.first?.departures.count == 2)
   }
 
-  @Test func keepsAFavoriteWithoutDataYet() {
+  @Test func keepsFavoriteWithoutDataYet() {
     let sections = Board.sections(
       settings: settings(favorites: [favorite()]), departures: [:], nearby: [], location: nil,
       now: t0)
@@ -102,14 +102,14 @@ struct NearbyBoardTests {
       nearby: stops, location: majorstuen, now: t0)
   }
 
-  @Test func listsStopsInsideTheRadiusClosestFirst() {
+  @Test func listsStopsInsideRadiusClosestFirst() {
     let sections = board(settings())
     #expect(sections.map(\.id) == ["close", "far"])
     #expect(sections.first?.origin == .nearby)
     #expect(sections.first?.walkMinutes == 2)
   }
 
-  @Test func showsAFavoriteInsideTheRadiusOnce() {
+  @Test func showsFavoriteInsideRadiusOnce() {
     let sections = board(settings(favorites: [favorite("close", at: stops[1].coordinate)]))
     #expect(sections.map(\.id) == ["close", "far"])
     #expect(sections.first?.origin == .favorite)
@@ -143,14 +143,14 @@ struct NearbyBoardTests {
     #expect(sections.first?.departures.count == 1)
   }
 
-  @Test func needsLocationAndTheSwitch() {
+  @Test func needsLocationAndSwitch() {
     #expect(board(settings(nearby: false)).isEmpty)
     #expect(
       Board.sections(settings: settings(), departures: [:], nearby: stops, location: nil, now: t0)
         .isEmpty)
   }
 
-  @Test func fetchesFavoritesThenTheClosestCandidates() {
+  @Test func fetchesFavoritesThenClosestCandidates() {
     var limited = settings(favorites: [favorite("home")])
     limited.nearby.stops = 1
     let many = (1...8).map { stop("s\($0)", meters: Double($0) * 50) }
@@ -181,7 +181,7 @@ struct PlaceBoardTests {
     return place
   }
 
-  @Test func insideAPlaceShowsItsStopsAndStopsInNoPlace() {
+  @Test func insidePlaceShowsPlaceStopsOnly() {
     let places = [
       place("Home", at: majorstuen, stops: ["home"]),
       place("Work", at: north(of: majorstuen, meters: 5000), stops: ["work"]),
@@ -194,12 +194,12 @@ struct PlaceBoardTests {
     #expect(board(places, location: north(of: majorstuen, meters: 900)) == ["work", "gym"])
   }
 
-  @Test func withoutALocationPlaceStopsHide() {
+  @Test func withoutLocationPlaceStopsHide() {
     let places = [place("Home", at: majorstuen, stops: ["home"])]
     #expect(board(places, location: nil) == ["work", "gym"])
   }
 
-  @Test func outsideEveryPlaceAPlaceStopCanShowAsNearby() {
+  @Test func outsideEveryPlaceStopCanShowAsNearby() {
     var chosen = settings(favorites: [favorite("close", at: north(of: majorstuen, meters: 120))])
     chosen.places = [place("Work", at: north(of: majorstuen, meters: 5000), stops: ["close"])]
     let sections = Board.sections(
@@ -209,14 +209,14 @@ struct PlaceBoardTests {
     #expect(sections.first?.origin == .nearby)
   }
 
-  @Test func theClosestCenterWinsWhenPlacesOverlap() {
+  @Test func closestCenterWinsWhenPlacesOverlap() {
     var far = place("Far", at: north(of: majorstuen, meters: 400), stops: ["work"])
     far.radius = 1000
     let near = place("Near", at: north(of: majorstuen, meters: 100), stops: ["home"])
     #expect(board([far, near], location: majorstuen) == ["home", "gym"])
   }
 
-  @Test func aStopCanBelongToSeveralPlaces() {
+  @Test func stopCanBelongToSeveralPlaces() {
     let places = [
       place("Home", at: majorstuen, stops: ["home", "gym"]),
       place("Work", at: north(of: majorstuen, meters: 5000), stops: ["work", "gym"]),
@@ -237,23 +237,23 @@ struct FollowTests {
       nearby: [nearbyStop], location: location, now: t0)
   }
 
-  @Test func firstFavoriteAlwaysFollowsTheTopOfTheList() {
+  @Test func firstFavoriteAlwaysFollowsListTop() {
     var chosen = settings(favorites: [homeFar, work])
     chosen.follow = .firstFavorite
     #expect(Board.followed(sections(chosen), settings: chosen)?.id == "home")
   }
 
-  @Test func nearestPrefersAFavoriteInsideTheRadius() {
+  @Test func nearestPrefersFavoriteInsideRadius() {
     let chosen = settings(favorites: [homeFar, work])
     #expect(Board.followed(sections(chosen), settings: chosen)?.id == "work")
   }
 
-  @Test func nearestFallsBackToTheClosestStop() {
+  @Test func nearestFallsBackToClosestStop() {
     let chosen = settings(favorites: [homeFar])
     #expect(Board.followed(sections(chosen), settings: chosen)?.id == "near")
   }
 
-  @Test func nearestWithoutLocationFollowsTheFirstFavorite() {
+  @Test func nearestWithoutLocationFollowsFirstFavorite() {
     let chosen = settings(favorites: [homeFar, work])
     #expect(Board.followed(sections(chosen, location: nil), settings: chosen)?.id == "home")
   }
