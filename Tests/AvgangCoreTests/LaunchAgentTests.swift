@@ -9,7 +9,7 @@ struct LaunchAgentPlistTests {
       try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
   }
 
-  @Test func startsTheGivenExecutableAtLoadWithTheAgentArgument() throws {
+  @Test func startsGivenExecutableAtLoadWithAgentArgument() throws {
     let plist = try parse(
       LaunchAgentPlist.render(program: "/Apps/Avgang.app/Contents/MacOS/Avgang"))
     #expect(plist["Label"] as? String == "com.vuhnger.avgang")
@@ -20,13 +20,13 @@ struct LaunchAgentPlistTests {
     #expect(plist["RunAtLoad"] as? Bool == true)
   }
 
-  @Test func restartsOnlyAfterANonZeroExit() throws {
+  @Test func restartsOnlyAfterNonZeroExit() throws {
     let plist = try parse(LaunchAgentPlist.render(program: "/x"))
     let keepAlive = try #require(plist["KeepAlive"] as? [String: Any])
     #expect(keepAlive["SuccessfulExit"] as? Bool == false)
   }
 
-  @Test func readsTheProgramBack() {
+  @Test func readsProgramBack() {
     #expect(
       LaunchAgentPlist.program(in: LaunchAgentPlist.render(program: "/a b/Avgang")) == "/a b/Avgang"
     )
@@ -36,21 +36,21 @@ struct LaunchAgentPlistTests {
 }
 
 struct StartupPlanTests {
-  @Test func aLoneInstanceRuns() {
+  @Test func loneInstanceRuns() {
     #expect(StartupPlan.decide(me: 10, others: [], byLaunchd: false) == .run)
     #expect(StartupPlan.decide(me: 10, others: [], byLaunchd: true) == .run)
   }
 
-  @Test func aPlainLaunchYieldsToAnOlderInstance() {
+  @Test func plainLaunchYieldsToOlderInstance() {
     #expect(StartupPlan.decide(me: 10, others: [4], byLaunchd: false) == .yield)
     #expect(StartupPlan.decide(me: 10, others: [11, 4], byLaunchd: false) == .yield)
   }
 
-  @Test func aPlainLaunchRunsWhenItIsTheOldest() {
+  @Test func plainLaunchRunsWhenOldest() {
     #expect(StartupPlan.decide(me: 10, others: [11, 12], byLaunchd: false) == .run)
   }
 
-  @Test func theLowestOfManyRacersIsTheOnlySurvivor() {
+  @Test func lowestRacerIsOnlySurvivor() {
     let pids: [Int32] = [30, 12, 21, 18, 40, 25]
     let survivors = pids.filter { me in
       StartupPlan.decide(me: me, others: pids.filter { $0 != me }, byLaunchd: false) == .run
@@ -58,7 +58,7 @@ struct StartupPlanTests {
     #expect(survivors == [12])
   }
 
-  @Test func aLaunchdLaunchWaitsForAnyOtherInstance() {
+  @Test func launchdLaunchWaitsForOtherInstance() {
     #expect(StartupPlan.decide(me: 10, others: [4], byLaunchd: true) == .waitForOthers)
     #expect(StartupPlan.decide(me: 10, others: [11], byLaunchd: true) == .waitForOthers)
   }
@@ -72,11 +72,11 @@ struct KickstartPlanTests {
       StartupPlan.decide(me: 10, others: [11], byLaunchd: false, agentLoaded: true) == .kickstart)
   }
 
-  @Test func anOlderInstanceStillWinsOverAKickstart() {
+  @Test func olderInstanceStillWinsOverKickstart() {
     #expect(StartupPlan.decide(me: 10, others: [4], byLaunchd: false, agentLoaded: true) == .yield)
   }
 
-  @Test func theLaunchdCopyNeverKicksItself() {
+  @Test func launchdCopyNeverKicksItself() {
     #expect(StartupPlan.decide(me: 10, others: [], byLaunchd: true, agentLoaded: true) == .run)
   }
 }

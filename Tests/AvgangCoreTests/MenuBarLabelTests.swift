@@ -10,13 +10,13 @@ private func section(walk: Int, _ departures: [Departure]) -> BoardSection {
 }
 
 struct MenuBarLabelTests {
-  @Test func nextShowsTheLineAndCountdown() {
+  @Test func nextShowsLineAndCountdown() {
     let label = MenuBarLabel(
       style: .next, followed: section(walk: 0, [departure("3", in: 5)]), now: t0, clockAfter: 10)
     #expect(label == .next(line: "3", countdown: .minutes(5)))
   }
 
-  @Test func leaveSubtractsTheWalk() {
+  @Test func leaveSubtractsWalk() {
     let label = MenuBarLabel(
       style: .leave, followed: section(walk: 4, [departure("3", in: 5)]), now: t0, clockAfter: 10)
     #expect(label == .leave(.minutes(1)))
@@ -32,7 +32,7 @@ struct MenuBarLabelTests {
     #expect(label == .next(line: "3", countdown: .minutes(7)))
   }
 
-  @Test func fallsBackToTheIcon() {
+  @Test func fallsBackToIcon() {
     #expect(MenuBarLabel(style: .next, followed: nil, now: t0, clockAfter: 10) == .icon)
     #expect(
       MenuBarLabel(style: .leave, followed: section(walk: 0, []), now: t0, clockAfter: 10) == .icon)
@@ -49,7 +49,7 @@ struct PollPolicyTests {
     #expect(PollPolicy.delay(after: nil, failures: 0, active: false, jitter: 0) == 300)
   }
 
-  @Test func waitsOutTheRateLimitWindow() {
+  @Test func waitsOutRateLimitWindow() {
     #expect(PollPolicy.delay(after: .rateLimited, failures: 3, active: true, jitter: 1) == 120)
     #expect(!PollPolicy.allowsForcedPoll(after: .rateLimited))
     #expect(PollPolicy.allowsForcedPoll(after: .transport))

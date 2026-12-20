@@ -4,7 +4,7 @@ import Testing
 @testable import AvgangCore
 
 struct SettingsTests {
-  @Test func anEmptyObjectGivesTheDefaults() throws {
+  @Test func emptyObjectGivesDefaults() throws {
     let settings = try JSONDecoder().decode(Settings.self, from: Data("{}".utf8))
     #expect(settings == Settings())
     #expect(settings.label == .next)
@@ -44,7 +44,7 @@ struct SettingsTests {
     #expect(Settings.load(from: defaults) == custom)
   }
 
-  @Test func locationIsNeededForNearbyOrALocationBasedWalk() {
+  @Test func locationNeededForNearbyOrLocationBasedWalk() {
     var custom = Settings()
     #expect(custom.needsLocation)
     custom.nearby.enabled = false
@@ -63,7 +63,7 @@ struct SettingsTests {
     #expect(Favorite(match: match, from: nil).walkFromLocation)
   }
 
-  @Test func removingAFavoriteTakesItOutOfEveryPlace() {
+  @Test func removingFavoriteRemovesItFromEveryPlace() {
     var custom = Settings()
     custom.favorites = [favorite("a"), favorite("b")]
     var home = Place(name: "Home", coordinate: majorstuen)
@@ -101,7 +101,7 @@ struct PlaceStopTests {
     #expect(chosen.places.first?.stops == ["s"])
   }
 
-  @Test func adoptsTheClosestStopInsideTheRadius() {
+  @Test func adoptsClosestStopInsideRadius() {
     var chosen = settings()
     let stops = [
       NearbyStop(id: "far", name: "far", coordinate: north(of: work, meters: 300), modes: [.bus]),
@@ -114,7 +114,7 @@ struct PlaceStopTests {
     #expect(chosen.places.first?.stops == ["near"])
   }
 
-  @Test func adoptsNothingOutsideTheRadius() {
+  @Test func adoptsNothingOutsideRadius() {
     var chosen = settings()
     let outside = NearbyStop(
       id: "out", name: "out", coordinate: north(of: work, meters: 600), modes: [.bus])
@@ -123,7 +123,7 @@ struct PlaceStopTests {
     #expect(chosen.favorites.isEmpty)
   }
 
-  @Test func movingAPlaceDropsStopsOutsideTheRadius() {
+  @Test func movingPlaceDropsStopsOutsideRadius() {
     var chosen = settings()
     chosen.add(match("near", meters: 100), toPlace: "work")
     chosen.add(match("far", meters: 450), toPlace: "work")
@@ -133,7 +133,7 @@ struct PlaceStopTests {
     #expect(chosen.favorites.map(\.id) == ["near", "far"])
   }
 
-  @Test func insideAPlaceItsStopsWalkFromThePlace() {
+  @Test func insidePlaceStopsWalkFromPlace() {
     var chosen = settings()
     chosen.add(match("s", meters: 640), toPlace: "work")
     let stop = chosen.favorites[0]
@@ -143,7 +143,7 @@ struct PlaceStopTests {
     #expect(chosen.walk(for: stop, from: away) == stop.walk(from: away))
   }
 
-  @Test func manualWalkingTimeIgnoresThePlace() {
+  @Test func manualWalkingTimeIgnoresPlace() {
     var chosen = settings()
     chosen.add(match("s", meters: 640), toPlace: "work")
     chosen.favorites[0].walkFromLocation = false
